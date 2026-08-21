@@ -39,7 +39,7 @@ async def ingest(
         raise HTTPException(status_code=400, detail="type must be 'note' or 'url'")
 
     provider = get_embedding_provider()
-    background_tasks.add_task(process_item, db, item.id, provider)
+    background_tasks.add_task(process_item, item.id, provider)
 
     return IngestResponse(
         id=item.id,

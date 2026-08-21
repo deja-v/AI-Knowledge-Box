@@ -1,9 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
-
 from app.core.database import Base, engine
 from app.models import Item, Chunk  # noqa: F401 — ensure tables are registered
 from app.routers import ingest

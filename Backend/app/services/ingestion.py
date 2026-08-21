@@ -1,13 +1,12 @@
 import json
 
-from sqlalchemy.orm import Session
-
+from app.core.database import SessionLocal
 from app.models import Chunk, Item, ItemStatus, SourceType
 from app.utils.chunking import chunk_text
 from app.utils.text_extraction import fetch_url_content
 
 
-async def ingest_item(db: Session, source_type: SourceType, text: str | None = None, url: str | None = None, title: str | None = None) -> Item:
+async def ingest_item(db, source_type: SourceType, text: str | None = None, url: str | None = None, title: str | None = None) -> Item:
     item = Item(
         source_type=source_type,
         title=title or (url if source_type == SourceType.url else None),
@@ -21,17 +20,19 @@ async def ingest_item(db: Session, source_type: SourceType, text: str | None = N
     return item
 
 
-async def process_item(db: Session, item_id: int, embedding_provider):
-    item = db.query(Item).filter(Item.id == item_id).first()
-    if not item:
-        return
-
-    item.status = ItemStatus.processing
-    db.commit()
-
+def process_item(item_id: int, embedding_provider):
+    db = SessionLocal()
     try:
+        item = db.query(Item).filter(Item.id == item_id).first()
+        if not item:
+            return
+
+        item.status = ItemStatus.processing
+        db.commit()
+
         if item.source_type == SourceType.url and item.source_url:
-            title, content = await fetch_url_content(item.source_url)
+            import asyncio
+            title, content = asyncio.run(fetch_url_content(item.source_url))
             item.title = title
             item.raw_content = content
         else:
@@ -66,6 +67,9 @@ async def process_item(db: Session, item_id: int, embedding_provider):
         db.commit()
 
     except Exception as e:
+        db.rollback()
         item.status = ItemStatus.failed
         item.error_message = str(e)
         db.commit()
+    finally:
+        db.close()

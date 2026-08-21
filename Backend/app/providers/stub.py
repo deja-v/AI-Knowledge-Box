@@ -1,12 +1,22 @@
-import json
-import random
+import hashlib
+import struct
 
 from app.providers.base import EmbeddingProvider
+
+EMBEDDING_DIM = 384
 
 
 class StubEmbeddingProvider(EmbeddingProvider):
     def embed(self, text: str) -> list[float]:
-        return [random.random() for _ in range(384)]
+        h = hashlib.sha256(text.encode()).digest()
+        values = []
+        for i in range(EMBEDDING_DIM):
+            chunk = hashlib.sha256(h + struct.pack("<I", i)).digest()
+            values.append(struct.unpack("<f", chunk[:4])[0])
+        norm = sum(v**2 for v in values) ** 0.5
+        if norm > 0:
+            values = [v / norm for v in values]
+        return values
 
     def embed_batch(self, texts: list[str]) -> list[list[float]]:
         return [self.embed(t) for t in texts]
