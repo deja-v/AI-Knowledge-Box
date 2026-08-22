@@ -1,17 +1,13 @@
-from fastapi import APIRouter, BackgroundTasks, Depends
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.models import SourceType
+from app.providers import get_embedding_provider
 from app.schemas import IngestNoteRequest, IngestUrlRequest, IngestResponse
 from app.services.ingestion import ingest_item, process_item
 
 router = APIRouter(prefix="/api/v1", tags=["ingest"])
-
-
-def get_embedding_provider():
-    from app.providers.stub import StubEmbeddingProvider
-    return StubEmbeddingProvider()
 
 
 @router.post("/ingest", response_model=IngestResponse)
@@ -35,7 +31,6 @@ async def ingest(
             title=body.title,
         )
     else:
-        from fastapi import HTTPException
         raise HTTPException(status_code=400, detail="type must be 'note' or 'url'")
 
     provider = get_embedding_provider()

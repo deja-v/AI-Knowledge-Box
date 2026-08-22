@@ -1,9 +1,17 @@
 import hashlib
+import math
 import struct
 
 from app.providers.base import EmbeddingProvider
 
 EMBEDDING_DIM = 384
+
+
+def _bytes_to_float(chunk: bytes) -> float:
+    val = struct.unpack("<f", chunk[:4])[0]
+    if not math.isfinite(val):
+        val = 0.0
+    return val
 
 
 class StubEmbeddingProvider(EmbeddingProvider):
@@ -12,7 +20,7 @@ class StubEmbeddingProvider(EmbeddingProvider):
         values = []
         for i in range(EMBEDDING_DIM):
             chunk = hashlib.sha256(h + struct.pack("<I", i)).digest()
-            values.append(struct.unpack("<f", chunk[:4])[0])
+            values.append(_bytes_to_float(chunk))
         norm = sum(v**2 for v in values) ** 0.5
         if norm > 0:
             values = [v / norm for v in values]

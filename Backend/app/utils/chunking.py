@@ -1,5 +1,4 @@
 CHUNK_SIZE = 500
-CHUNK_OVERLAP = 50
 
 
 def chunk_text(text: str) -> list[str]:

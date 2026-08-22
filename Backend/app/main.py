@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.database import Base, engine
 from app.models import Item, Chunk  # noqa: F401 — ensure tables are registered
-from app.routers import ingest
+from app.routers import ingest, items, query
 
 Base.metadata.create_all(bind=engine)
 
@@ -18,6 +18,8 @@ app.add_middleware(
 )
 
 app.include_router(ingest.router)
+app.include_router(items.router)
+app.include_router(query.router)
 
 
 @app.get("/api/v1/health")

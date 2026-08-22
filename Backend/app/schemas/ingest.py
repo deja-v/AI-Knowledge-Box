@@ -1,10 +1,17 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, field_validator
 
 
 class IngestNoteRequest(BaseModel):
     type: str = "note"
     text: str
     title: str | None = None
+
+    @field_validator("text")
+    @classmethod
+    def text_must_not_be_blank(cls, v: str) -> str:
+        if not v.strip():
+            raise ValueError("Note text must not be blank or whitespace-only")
+        return v.strip()
 
 
 class IngestUrlRequest(BaseModel):
