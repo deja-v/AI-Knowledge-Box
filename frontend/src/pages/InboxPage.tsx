@@ -54,9 +54,12 @@ export function InboxPage() {
 
       {!isLoading && !error && items.length > 0 && (
         <div className="flex flex-col gap-2">
-          {items.map((item) => (
+          {items.map((item, index) => (
             <Link key={item.id} to={`/items/${item.id}`}>
-              <Card className="transition-colors hover:bg-elevated">
+              <Card
+                className="transition-colors hover:bg-elevated animate-slide-up"
+                style={{ animationDelay: `${index * 50}ms` }}
+              >
                 <div className="flex items-start justify-between gap-4">
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium text-text">

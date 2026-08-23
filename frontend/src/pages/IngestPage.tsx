@@ -82,7 +82,7 @@ export function IngestPage() {
             key={id}
             onClick={() => { setTab(id); reset() }}
             className={cn(
-              'flex flex-1 items-center justify-center gap-2 rounded-md py-2.5 text-sm font-medium transition-colors',
+              'flex flex-1 items-center justify-center gap-2 rounded-md py-2.5 text-sm font-medium transition-all duration-200',
               tab === id
                 ? 'bg-elevated text-text'
                 : 'text-text-secondary hover:text-text',
@@ -131,8 +131,8 @@ export function IngestPage() {
             </>
           )}
 
-          {errors._global && <p className="text-sm text-red-400">{errors._global}</p>}
-          {success && <p className="text-sm text-emerald-400">{success}</p>}
+          {errors._global && <p className="animate-error-shake text-sm text-red-400">{errors._global}</p>}
+          {success && <p className="animate-success-flash rounded-md text-sm text-emerald-400">{success}</p>}
 
           <Button
             type="submit"

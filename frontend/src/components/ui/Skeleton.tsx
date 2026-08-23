@@ -6,6 +6,6 @@ interface SkeletonProps {
 
 export function Skeleton({ className }: SkeletonProps) {
   return (
-    <div className={cn('animate-pulse rounded-md bg-elevated', className)} />
+    <div className={cn('animate-shimmer rounded-md', className)} />
   )
 }

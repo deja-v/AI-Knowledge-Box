@@ -94,8 +94,8 @@ export function ItemDetailPage() {
                 Chunks ({item.chunks.length})
               </h3>
               <div className="flex flex-col gap-2">
-                {item.chunks.map((chunk) => (
-                  <Card key={chunk.id}>
+                {item.chunks.map((chunk, index) => (
+                  <Card key={chunk.id} className="animate-slide-up" style={{ animationDelay: `${index * 50}ms` }}>
                     <div className="flex items-start justify-between gap-4">
                       <div className="min-w-0 flex-1">
                         <p className="text-xs text-text-secondary">

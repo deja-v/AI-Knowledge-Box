@@ -23,8 +23,9 @@ const statusLabels: Record<ItemStatus, string> = {
 export function Badge({ status, className }: BadgeProps) {
   return (
     <span
+      key={status}
       className={cn(
-        'inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium',
+        'inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium animate-fade-in',
         statusStyles[status],
         className,
       )}

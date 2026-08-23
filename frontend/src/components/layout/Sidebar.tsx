@@ -19,7 +19,7 @@ export function Sidebar({ open, onClose }: SidebarProps) {
       {/* Backdrop — mobile only */}
       {open && (
         <div
-          className="fixed inset-0 z-40 bg-black/50 md:hidden"
+          className="fixed inset-0 z-40 bg-black/50 animate-fade-in md:hidden"
           onClick={onClose}
         />
       )}
@@ -49,7 +49,7 @@ export function Sidebar({ open, onClose }: SidebarProps) {
               onClick={onClose}
               className={({ isActive }) =>
                 cn(
-                  'flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium transition-colors',
+                  'flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium transition-all duration-200',
                   isActive
                     ? 'border-l-2 border-accent bg-accent/5 text-accent'
                     : 'border-l-2 border-transparent text-text-secondary hover:bg-elevated hover:text-text',

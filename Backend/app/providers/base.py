@@ -1,4 +1,5 @@
 from abc import ABC, abstractmethod
+from collections.abc import Iterator
 
 
 class EmbeddingProvider(ABC):
@@ -15,3 +16,6 @@ class ChatProvider(ABC):
     @abstractmethod
     def chat(self, messages: list[dict[str, str]]) -> str:
         ...
+
+    def chat_stream(self, messages: list[dict[str, str]]) -> Iterator[str]:
+        yield self.chat(messages)

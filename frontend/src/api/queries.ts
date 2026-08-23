@@ -1,6 +1,7 @@
+import { useState, useCallback } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { api } from './client'
-import type { IngestRequest, QueryRequest } from './types'
+import { api, queryStream } from './client'
+import type { IngestRequest, QueryRequest, Citation } from './types'
 
 export function useItems() {
   return useQuery({
@@ -24,8 +25,32 @@ export function useIngest() {
   })
 }
 
-export function useQueryAnswer() {
-  return useMutation({
-    mutationFn: (data: QueryRequest) => api.query(data),
-  })
+export function useQueryStream() {
+  const [answer, setAnswer] = useState('')
+  const [citations, setCitations] = useState<Citation[]>([])
+  const [isPending, setIsPending] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const mutate = useCallback(async (data: QueryRequest) => {
+    setAnswer('')
+    setCitations([])
+    setIsPending(true)
+    setError(null)
+
+    try {
+      for await (const event of queryStream(data)) {
+        if (event.type === 'chunk') {
+          setAnswer((prev) => prev + event.content)
+        } else if (event.type === 'done') {
+          setCitations(event.citations)
+        }
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Stream failed')
+    } finally {
+      setIsPending(false)
+    }
+  }, [])
+
+  return { mutate, answer, citations, isPending, error }
 }

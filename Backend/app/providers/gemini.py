@@ -1,3 +1,5 @@
+from collections.abc import Iterator
+
 from google import genai
 
 from app.core.config import settings
@@ -40,3 +42,11 @@ class GeminiChatProvider(ChatProvider):
             contents=contents,
         )
         return response.text
+
+    def chat_stream(self, messages: list[dict[str, str]]) -> Iterator[str]:
+        contents = [msg["content"] for msg in messages]
+        for chunk in self.client.models.generate_content_stream(
+            model=CHAT_MODEL, contents=contents
+        ):
+            if chunk.text:
+                yield chunk.text
